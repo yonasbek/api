@@ -8,8 +8,13 @@ import { MemoSignature } from './entities/memo-signature.entity';
 import { User } from '../users/entities/user.entity';
 import { UploadService } from '../upload/upload.service';
 import { Uploads } from '../upload/upload.entity';
+import { AuthModule } from '../auth/auth.module';
+
 @Module({
-  imports: [TypeOrmModule.forFeature([Memo, MemoSignature, User, Uploads])],
+  imports: [
+    TypeOrmModule.forFeature([Memo, MemoSignature, User, Uploads]),
+    AuthModule,
+  ],
   controllers: [MemosController],
   providers: [MemosService, UploadService, DocumentGenerationService],
   exports: [MemosService],

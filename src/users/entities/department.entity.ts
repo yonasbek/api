@@ -9,6 +9,10 @@ export class Department {
   @Column({ unique: true })
   name: string;
 
+  /** Short code for dropdowns: PFRD, ECCD, HDD, SRD, LEO. Unique if set. */
+  @Column({ nullable: true, unique: true })
+  code: string;
+
   @Column({ nullable: true })
   description: string;
 

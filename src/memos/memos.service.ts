@@ -294,16 +294,10 @@ export class MemosService {
   async deskHeadAction(id: string, workflowActionDto: WorkflowActionDto, userId: string): Promise<Memo> {
     const memo = await this.findOne(id);
     const reviewer = await this.userRepository.findOne({ where: { id: userId } });
-    
-    // if (!reviewer) {
-    //   throw new NotFoundException('Reviewer not found');
-    // }
 
-    // if (memo.status !== MemoStatus.PENDING_DESK_HEAD) {
-    //   throw new BadRequestException('Memo is not pending desk head review');
-    // }
-
-    // TODO: Add role-based authorization check for desk head role
+    if (memo.status !== MemoStatus.PENDING_DESK_HEAD) {
+      throw new BadRequestException('Memo is not pending desk head review');
+    }
 
     memo.desk_head_comment = workflowActionDto.comment;
     memo.desk_head_reviewed_at = new Date();
@@ -331,21 +325,12 @@ export class MemosService {
    * LEO reviews memo and performs workflow action
    */
   async leoAction(id: string, workflowActionDto: WorkflowActionDto, userId: string): Promise<Memo> {
-    try {
-      
-   
     const memo = await this.findOne(id);
     const reviewer = await this.userRepository.findOne({ where: { id: userId } });
-    
-    // if (!reviewer) {
-    //   throw new NotFoundException('Reviewer not found');
-    // }
 
-    // if (memo.status !== MemoStatus.PENDING_LEO) {
-    //   throw new BadRequestException('Memo is not pending LEO review');
-    // }
-
-    // TODO: Add role-based authorization check for LEO role
+    if (memo.status !== MemoStatus.PENDING_LEO) {
+      throw new BadRequestException('Memo is not pending LEO review');
+    }
 
     memo.leo_comment = workflowActionDto.comment;
     memo.leo_reviewed_at = new Date();
@@ -355,7 +340,6 @@ export class MemosService {
       case WorkflowAction.APPROVE:
         memo.status = MemoStatus.APPROVED;
         memo.approved_at = new Date();
-        // Set signature to the approver's full name
         if (reviewer) {
           memo.signature = reviewer.fullName;
         }
@@ -367,14 +351,10 @@ export class MemosService {
         memo.status = MemoStatus.REJECTED;
         break;
       default:
-        console.log(workflowActionDto.action);
         throw new BadRequestException('Invalid action for LEO');
     }
 
     return await this.memoRepository.save(memo);
- } catch (error) {
-  return error;
- }
   }
 
   /**

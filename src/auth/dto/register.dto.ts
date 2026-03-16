@@ -28,9 +28,15 @@ export class RegisterDto {
   @IsString()
   jobTitle: string;
 
-  @ApiProperty({ example: 'department-uuid' })
+  @ApiProperty({ example: 'department-uuid', required: false })
+  @IsOptional()
   @IsUUID()
-  departmentId: string;
+  departmentId?: string;
+
+  @ApiProperty({ example: 'PFRD', description: 'Department code (PFRD, ECCD, HDD, SRD, LEO)', required: false })
+  @IsOptional()
+  @IsString()
+  department?: string;
 
   @ApiProperty({ example: 'johndoe' })
   @IsString()

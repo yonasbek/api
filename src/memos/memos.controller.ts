@@ -21,6 +21,8 @@ import { UpdateMemoDto } from './dto/update-memo.dto';
 import { WorkflowActionDto } from './dto/workflow-action.dto';
 import { Memo } from './entities/memo.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { RequirePermissions } from '../auth/decorators/require-permissions.decorator';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { User } from '../users/entities/user.entity';
 
@@ -32,7 +34,9 @@ export class MemosController {
   constructor(private readonly memosService: MemosService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a new memo' })
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('Create Memo')
+  @ApiOperation({ summary: 'Create a new memo (Officer)' })
   @ApiResponse({ status: 201, description: 'Memo created successfully', type: Memo })
   async create(@Body() createMemoDto: CreateMemoDto): Promise<Memo> {
     return await this.memosService.create(createMemoDto);
@@ -52,6 +56,24 @@ export class MemosController {
       return await this.memosService.findByRecipient(recipientId);
     }
     return await this.memosService.findAll();
+  }
+
+  @Get('pending/desk-head')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('Desk Head Review Memos')
+  @ApiOperation({ summary: 'Get memos pending desk head review' })
+  @ApiResponse({ status: 200, description: 'Return memos pending desk head review', type: [Memo] })
+  async getMemosPendingDeskHead(): Promise<Memo[]> {
+    return await this.memosService.getMemosPendingDeskHead();
+  }
+
+  @Get('pending/leo')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('LEO Review Memos')
+  @ApiOperation({ summary: 'Get memos pending LEO review' })
+  @ApiResponse({ status: 200, description: 'Return memos pending LEO review', type: [Memo] })
+  async getMemosPendingLEO(): Promise<Memo[]> {
+    return await this.memosService.getMemosPendingLEO();
   }
 
   @Get(':id')
@@ -101,7 +123,9 @@ export class MemosController {
   }
 
   @Post(':id/workflow/submit-to-desk-head')
-  @ApiOperation({ summary: 'Submit memo to desk head for review' })
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('Submit Memo to Desk Head')
+  @ApiOperation({ summary: 'Submit memo to desk head for review (Officer)' })
   @ApiResponse({ status: 200, description: 'Memo submitted to desk head successfully', type: Memo })
   async submitToDeskHead(
     @Param('id') id: string,
@@ -111,6 +135,8 @@ export class MemosController {
   }
 
   @Post(':id/workflow/desk-head-action')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('Desk Head Review Memos')
   @ApiOperation({ summary: 'Desk head performs workflow action on memo' })
   @ApiResponse({ status: 200, description: 'Desk head action performed successfully', type: Memo })
   async deskHeadAction(
@@ -122,6 +148,8 @@ export class MemosController {
   }
 
   @Post(':id/workflow/leo-action')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('LEO Review Memos')
   @ApiOperation({ summary: 'LEO performs workflow action on memo' })
   @ApiResponse({ status: 200, description: 'LEO action performed successfully', type: Memo })
   async leoAction(
@@ -156,19 +184,5 @@ export class MemosController {
     const htmlContent = await this.memosService.generateHTMLDocument(id);
     res.setHeader('Content-Type', 'text/html');
     res.send(htmlContent);
-  }
-
-  @Get('pending/desk-head')
-  @ApiOperation({ summary: 'Get memos pending desk head review' })
-  @ApiResponse({ status: 200, description: 'Return memos pending desk head review', type: [Memo] })
-  async getMemosPendingDeskHead(): Promise<Memo[]> {
-    return await this.memosService.getMemosPendingDeskHead();
-  }
-
-  @Get('pending/leo')
-  @ApiOperation({ summary: 'Get memos pending LEO review' })
-  @ApiResponse({ status: 200, description: 'Return memos pending LEO review', type: [Memo] })
-  async getMemosPendingLEO(): Promise<Memo[]> {
-    return await this.memosService.getMemosPendingLEO();
   }
 } 

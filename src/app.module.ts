@@ -21,6 +21,8 @@ import { TrainingModule } from './training/training.module';
 import { ImportModule } from './import/import.module';
 import { NotificationModule } from './notification/notification.module';
 import { MedicalServicesModule } from './medical-services/medical-services.module';
+import { SeedModule } from './seed/seed.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -45,6 +47,7 @@ import { MedicalServicesModule } from './medical-services/medical-services.modul
     ImportModule,
     MedicalServicesModule,
     NotificationModule,
+    SeedModule,
   ],
 })
-export class AppModule { } 
+export class AppModule {} 
